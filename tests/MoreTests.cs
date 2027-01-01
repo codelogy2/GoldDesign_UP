@@ -35,9 +35,9 @@ partial class Tests
     static string SelfZip(string version, string payload)
     {
         var dir = Path.Combine(stage, "self" + Guid.NewGuid().ToString("N"));
-        var manifest = "[" + Rec("ADD", "Updater.exe", null, "newexe") + "," + Rec("ADD", "UpdateHelper.exe", null, "newhlp") + "]";
+        var manifest = "[" + Rec("ADD", "GoldDesignLauncher.exe", null, "newexe") + "," + Rec("ADD", "UpdateHelper.exe", null, "newhlp") + "]";
         Put(dir, "updater/manifest-updater.json", manifest);
-        Put(dir, "updater/Updater.exe", payload); Put(dir, "updater/UpdateHelper.exe", "newhlp");
+        Put(dir, "updater/GoldDesignLauncher.exe", payload); Put(dir, "updater/UpdateHelper.exe", "newhlp");
         Put(dir, "release.json", new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new Release { schema = 1, version = "1.0.0",
             commit = new string('a', 40), updater = new Ref { version = version, sha256 = Paths.HashOf(Path.Combine(dir, "updater/manifest-updater.json")) } }));
         var zip = dir + ".zip"; System.IO.Compression.ZipFile.CreateFromDirectory(dir, zip); return zip;
