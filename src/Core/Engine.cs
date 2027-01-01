@@ -136,12 +136,17 @@ namespace GoldDesign.Core
             foreach (var r in new[] { exe, helper })
                 Download(root, pinned, "updater/" + r.Path, Path.Combine(stage, r.Path), r.NewSha256, r.NewBytes.Value);
             var installedHelper = Path.Combine(here, "UpdateHelper.exe");
-            if (Paths.HashOf(installedHelper) != helper.NewSha256)
+            var helperMarker = Path.Combine(here, "helper-update.json");
+            if (File.Exists(helperMarker)) throw new IOException("A previous helper update is still pending");
+            if (!File.Exists(installedHelper) || Paths.HashOf(installedHelper) != helper.NewSha256)
             {
-                if (File.Exists(installedHelper)) File.Replace(Path.Combine(stage, "UpdateHelper.exe"), installedHelper, installedHelper + ".bak");
-                else File.Move(Path.Combine(stage, "UpdateHelper.exe"), installedHelper);
+                var markerTemp = helperMarker + ".tmp";
+                File.WriteAllText(markerTemp, new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
+                    { "staged", Path.Combine(stage, "UpdateHelper.exe") }, { "sha256", helper.NewSha256 } }));
+                if (File.Exists(helperMarker)) File.Delete(helperMarker);
+                File.Move(markerTemp, helperMarker);
             }
-            if (Paths.HashOf(Path.Combine(here, "Updater.exe")) == exe.NewSha256) return null;
+            if (File.Exists(Path.Combine(here, "Updater.exe")) && Paths.HashOf(Path.Combine(here, "Updater.exe")) == exe.NewSha256) return null;
             var data = Path.Combine(here, "data.txt");
             File.WriteAllText(data, new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
                 { "pid", processId }, { "target", Path.Combine(here, "Updater.exe") },

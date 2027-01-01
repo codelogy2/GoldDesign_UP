@@ -95,6 +95,7 @@ class Program
                 window.Dispatcher.Invoke(new Action(window.Close));
                 return;
             }
+            SelfUpdateCoordinator.CompleteHelperUpdate(here, -1);
             pending = Engine.Check(root, platform, source);
             if (pending == null)
             {
@@ -158,8 +159,31 @@ class Program
                     if (dialog.ShowDialog() == true) Check(dialog.FileName);
                 };
                 window.ContentRendered += (o, e) => {
-                    if (args.Contains("--health")) File.WriteAllText(Path.Combine(here, "work", "health.ok"), "");
-                    Check(zipArg >= 0 && zipArg + 1 < args.Length ? args[zipArg + 1] : null);
+                    var dataFile = Path.Combine(here, "data.txt");
+                    if (args.Contains("--health") || File.Exists(dataFile))
+                        File.WriteAllText(Path.Combine(here, "work", "health.ok"), "ready");
+                    int helperPid = -1;
+                    var helperArg = Array.IndexOf(args, "--helper-pid");
+                    if (helperArg >= 0 && helperArg + 1 < args.Length)
+                        int.TryParse(args[helperArg + 1], out helperPid);
+                    var zip = zipArg >= 0 && zipArg + 1 < args.Length ? args[zipArg + 1] : null;
+                    ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        try
+                        {
+                            SelfUpdateCoordinator.CompleteHelperUpdate(here, helperPid);
+                            window.Dispatcher.BeginInvoke(new Action(() => Check(zip)));
+                        }
+                        catch (Exception ex)
+                        {
+                            try { File.AppendAllText(Path.Combine(here, "updater.log"), DateTime.Now.ToString("o") + " Self-update recovery: " + ex + Environment.NewLine); } catch { }
+                            window.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                Say("تکمیل به‌روزرسانی ابزار کمکی ناموفق بود", "برای جلوگیری از ناسازگاری، بررسی آپدیت جدید متوقف شد. Updater را ببندید و دوباره اجرا کنید.");
+                                Buttons(false, true);
+                            }));
+                        }
+                    });
                 };
                 new Application().Run(window);
             }

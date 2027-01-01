@@ -52,11 +52,24 @@ partial class Tests
             && Get("Updater/Updater.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp" && Get("Updater/data.txt") == null);
         Check("ZIP self update: older version ignored", SelfUpdate(SelfZip("0.9.0.0", "newexe")) == null);
         var zip = SelfZip("2.0.0.0", "newexe"); var data = SelfUpdate(zip);
-        Check("ZIP self update: staged, helper replaced, zip path kept", data != null && File.ReadAllText(data).Contains(".zip")
-            && Get("Updater/Updater.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "newhlp");
+        Check("ZIP self update: both files staged, helper not replaced before new Updater health", data != null && File.ReadAllText(data).Contains(".zip")
+            && Get("Updater/Updater.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp"
+            && File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
+        SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1);
+        Check("helper replaced only after new Updater health and pending marker cleared",
+            Get("Updater/UpdateHelper.exe") == "newhlp" && !File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
         Put(root, "Updater/work/failed-" + Sha("newexe"), "");
         Check("ZIP self update: failed build not retried", SelfUpdate(zip) == null);
         Check("helper forwards zip argument", Swap.Arguments("C:\\a b\\u.zip") == " --zip \"C:\\a b\\u.zip\"" && Swap.Arguments("") == "");
+
+        Fresh(); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
+        var helperStage = Path.Combine(root, "Updater", "work", "self", "recovery", "UpdateHelper.exe");
+        Put(Path.GetDirectoryName(helperStage), "UpdateHelper.exe", "tampered");
+        Put(root, "Updater/helper-update.json", new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
+            { "staged", helperStage }, { "sha256", Sha("expected") } }));
+        Check("helper update rejects bad staged hash without touching installed helper",
+            Throws(() => SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1))
+            && Get("Updater/UpdateHelper.exe") == "oldhlp");
     }
     static void MoreTests()
     {
