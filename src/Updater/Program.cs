@@ -67,7 +67,7 @@ class Program
             if (launchStarted || !window.IsVisible) return;
             var seconds = s.autoLaunchDelaySeconds <= 0 ? 3 : Math.Min(15, s.autoLaunchDelaySeconds);
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
-            timer.Tick += (o, e) => { timer.Stop(); Launch(); };
+            timer.Tick += (o, e) => { timer.Stop(); if (window.IsVisible) Launch(); };
             timer.Start();
         }));
     }
