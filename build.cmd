@@ -15,7 +15,7 @@ if not exist "%CSC%" (
 if not exist "%OUT%" mkdir "%OUT%" || exit /b 1
 if not exist "%UPDATER_OUT%" mkdir "%UPDATER_OUT%" || exit /b 1
 
-rem Build the helper beside Updater.exe so the installed layout is preserved.
+rem Build the helper beside GoldDesignLauncher.exe so the installed layout is preserved.
 "%CSC%" /nologo /platform:x64 /target:winexe /r:System.Web.Extensions.dll /out:"%UPDATER_OUT%\UpdateHelper.exe" src\UpdateHelper\*.cs || exit /b 1
 
 rem Build the Windows 7 compatibility probe and tests as build-only tools.
@@ -27,9 +27,9 @@ copy /y src\Updater\updater.settings.json "%UPDATER_OUT%\updater.settings.json" 
 
 "%OUT%\Tests.exe" || exit /b 1
 
-"%CSC%" /nologo /platform:x64 /win32manifest:src\Updater\app.manifest /r:System.Web.Extensions.dll /target:winexe /lib:%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /resource:src\Updater\MainWindow.xaml,ui.xaml /resource:src\Updater\GoldDesignLogo.png,GoldDesignLogo.png /r:System.IO.Compression.dll /out:"%UPDATER_OUT%\Updater.exe" src\Core\*.cs src\Updater\*.cs || exit /b 1
+"%CSC%" /nologo /platform:x64 /win32manifest:src\Updater\app.manifest /r:System.Web.Extensions.dll /target:winexe /lib:%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /resource:src\Updater\MainWindow.xaml,ui.xaml /resource:src\Updater\GoldDesignLogo.png,GoldDesignLogo.png /r:System.IO.Compression.dll /out:"%UPDATER_OUT%\GoldDesignLauncher.exe" src\Core\*.cs src\Updater\*.cs || exit /b 1
 
-if not exist "%UPDATER_OUT%\Updater.exe" exit /b 1
+if not exist "%UPDATER_OUT%\GoldDesignLauncher.exe" exit /b 1
 if not exist "%UPDATER_OUT%\UpdateHelper.exe" exit /b 1
 if not exist "%UPDATER_OUT%\updater.settings.json" exit /b 1
 
