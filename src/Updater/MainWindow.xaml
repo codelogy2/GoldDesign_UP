@@ -1,47 +1,134 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  Width="700" Height="460" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
-  WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft" FontFamily="Vazirmatn, Segoe UI, Tahoma" Title="GoldDesign" Foreground="#F3EBDD">
-  <Window.Resources>
-    <Style TargetType="Button">
-      <Setter Property="Foreground" Value="#F3EBDD"/><Setter Property="Background" Value="#2D261F"/><Setter Property="FontSize" Value="14"/>
-      <Setter Property="Padding" Value="24,10"/><Setter Property="Margin" Value="0,0,10,0"/><Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
-          <ContentPresenter HorizontalAlignment="Center"/></Border>
-        <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#E8CF95"/></Trigger>
-          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F3EBDD"/></Trigger>
-          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.35"/></Trigger>
-        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
-    </Style>
-  </Window.Resources>
-  <Border Background="#171412" CornerRadius="16" BorderBrush="#4A3D28" BorderThickness="1" Padding="32,24">
-    <Grid>
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <DockPanel><Button x:Name="Close" Content="✕" DockPanel.Dock="Left" Background="Transparent" Padding="10,2" Margin="0"/>
-        <TextBlock Text="GoldDesign" FontSize="20" Foreground="#C9A45C" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></DockPanel>
-      <Grid Grid.Row="1" Margin="0,20">
-        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
-        <StackPanel Margin="0,0,24,0">
-          <TextBlock x:Name="Status" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <TextBlock x:Name="Detail" FontSize="14" Foreground="#9C9080" Margin="0,8,0,16" TextWrapping="Wrap"/>
-          <ScrollViewer Height="120" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="Notes" TextWrapping="Wrap" LineHeight="24"/></ScrollViewer>
-        </StackPanel>
-        <Grid Grid.Column="1" Width="160" Height="160" VerticalAlignment="Top">
-          <Ellipse Stroke="#C9A45C" StrokeThickness="2"/><Ellipse Stroke="#4A3D28" Margin="9" StrokeDashArray="2 3"/>
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock x:Name="Next" Text="…" FontSize="30" Foreground="#E8CF95" FlowDirection="LeftToRight" HorizontalAlignment="Center"/>
-            <TextBlock Text="نسخه تازه" Foreground="#9C9080" HorizontalAlignment="Center"/>
-            <StackPanel Orientation="Horizontal" Margin="0,8,0,0"><TextBlock Text="فعلی: " Foreground="#9C9080"/><TextBlock x:Name="Current" Text="—"/></StackPanel>
-          </StackPanel>
-        </Grid>
-      </Grid>
-      <ProgressBar x:Name="Progress" Grid.Row="2" Height="4" Maximum="100" Background="#2D261F" Foreground="#C9A45C" BorderThickness="0" Margin="0,0,0,20"/>
-      <DockPanel Grid.Row="3" LastChildFill="False">
-        <Button x:Name="Install" Content="آپدیت کن" Background="#C9A45C" Foreground="#171412" FontWeight="Bold" Visibility="Collapsed"/>
-        <Button x:Name="Skip" Content="اجرای برنامه"/>
-        <Button x:Name="Offline" Content="آپدیت از فایل" DockPanel.Dock="Left" Background="Transparent" Margin="0"/>
-      </DockPanel>
+ Width="960" Height="600" WindowStyle="SingleBorderWindow" AllowsTransparency="False" Background="#101215" ResizeMode="NoResize"
+ WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft" FontFamily="Vazirmatn, Segoe UI, Tahoma" Title="GoldDesign Updater" Foreground="#F0EDE5">
+ <Window.Resources>
+  <LinearGradientBrush x:Key="GoldMetal" StartPoint="0,0" EndPoint="1,1">
+   <GradientStop Color="#F4DFAB" Offset="0"/><GradientStop Color="#B58A45" Offset=".19"/><GradientStop Color="#F7E6B9" Offset=".37"/><GradientStop Color="#C29853" Offset=".55"/><GradientStop Color="#775326" Offset=".78"/><GradientStop Color="#E6C983" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Surface" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1D2125" Offset="0"/><GradientStop Color="#121518" Offset=".55"/><GradientStop Color="#0C0E10" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="Band" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#202429" Offset="0"/><GradientStop Color="#171B1E" Offset="1"/></LinearGradientBrush>
+  <SolidColorBrush x:Key="Champagne" Color="#E5CA8D"/><SolidColorBrush x:Key="Muted" Color="#A9A9A5"/>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#E9D4A1"/><Setter Property="Background" Value="#25292D"/><Setter Property="BorderBrush" Value="#77633F"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="22,10"/><Setter Property="FontSize" Value="14"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#F1D99C"/><Setter TargetName="Frame" Property="Opacity" Value=".88"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".7"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#FFF0C2"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".42"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Foreground" Value="#231A0D"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="BorderBrush" Value="#F3D79A"/><Setter Property="Background" Value="{StaticResource GoldMetal}"/>
+  </Style>
+  <Style x:Key="Chrome" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="#BABBB9"/><Setter Property="Padding" Value="11,5"/>
+  </Style>
+  <Style x:Key="VersionLabel" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="12"/></Style>
+  <Style x:Key="VersionValue" TargetType="TextBlock"><Setter Property="Foreground" Value="#F2DC9D"/><Setter Property="FontFamily" Value="Segoe UI"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="17"/><Setter Property="FlowDirection" Value="LeftToRight"/></Style>
+  <Style TargetType="ProgressBar">
+   <Setter Property="Background" Value="#272B30"/><Setter Property="Foreground" Value="{StaticResource GoldMetal}"/><Setter Property="Height" Value="8"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+    <Grid x:Name="PART_Track" ClipToBounds="True">
+     <Border Background="{TemplateBinding Background}" CornerRadius="4"/>
+     <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="4">
+      <Border CornerRadius="4" Opacity=".22">
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset=".8"/></LinearGradientBrush></Border.Background>
+      </Border>
+     </Border>
+     <Border x:Name="Activity" Width="130" HorizontalAlignment="Left" Background="{StaticResource GoldMetal}" CornerRadius="4" Visibility="Collapsed">
+      <Border.RenderTransform><TranslateTransform x:Name="ActivityPosition"/></Border.RenderTransform>
+     </Border>
     </Grid>
-  </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsIndeterminate" Value="True">
+      <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+      <Setter TargetName="Activity" Property="Visibility" Value="Visible"/>
+      <Trigger.EnterActions><BeginStoryboard x:Name="ActivityAnimation"><Storyboard RepeatBehavior="Forever">
+       <DoubleAnimation Storyboard.TargetName="ActivityPosition" Storyboard.TargetProperty="X" From="-130" To="960" Duration="0:0:1.8"/>
+      </Storyboard></BeginStoryboard></Trigger.EnterActions>
+      <Trigger.ExitActions><RemoveStoryboard BeginStoryboardName="ActivityAnimation"/></Trigger.ExitActions>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Border Background="{StaticResource Surface}" BorderBrush="#61543B" BorderThickness="1" CornerRadius="0" ClipToBounds="True">
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="72"/><RowDefinition Height="2"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="82"/></Grid.RowDefinitions>
+   <Grid Grid.Row="0" Background="{StaticResource Band}" FlowDirection="LeftToRight" Margin="0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="25,0">
+     <Image Width="37" Height="37" Margin="0,0,11,0" Stretch="Uniform" Source="{Binding Source, ElementName=BrandLogo}"/>
+     <TextBlock Text="GoldDesign Updater" FontFamily="Segoe UI" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#F2F0E9"/>
+     <Border CornerRadius="5" BorderBrush="#5A574F" BorderThickness="1" Background="#393B3C" Margin="12,0,0,0" Padding="8,4" VerticalAlignment="Center">
+      <TextBlock Text="SOFTWARE UPDATE" FontFamily="Segoe UI" FontSize="10" FontWeight="SemiBold" Foreground="#DFD7C5"/>
+     </Border>
+    </StackPanel>
+    <Button Grid.Column="1" x:Name="Close" Style="{StaticResource Chrome}" Content="بستن" ToolTip="بستن" Margin="0,0,16,0" VerticalAlignment="Center"/>
+   </Grid>
+   <Border Grid.Row="1" Background="{StaticResource GoldMetal}" Opacity=".8"/>
+   <Grid Grid.Row="2" FlowDirection="LeftToRight" Margin="26,22,26,12">
+    <Grid.ColumnDefinitions><ColumnDefinition Width=".94*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="1.06*"/></Grid.ColumnDefinitions>
+    <Grid Grid.Column="0" Margin="0,0,23,0" FlowDirection="RightToLeft" VerticalAlignment="Center">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Image x:Name="BrandLogo" Width="126" Height="116" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+     <TextBlock Grid.Row="1" Text="وضعیت به‌روزرسانی" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,10"/>
+     <TextBlock Grid.Row="2" x:Name="Status" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Champagne}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+     <TextBlock Grid.Row="3" x:Name="Detail" FontSize="14" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,22"/>
+     <Border Grid.Row="4" Background="#191D20" BorderBrush="#4D4A40" BorderThickness="1" CornerRadius="9" Padding="12,12">
+      <Grid FlowDirection="LeftToRight">
+       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <StackPanel HorizontalAlignment="Center"><TextBlock Text="نسخه فعلی" FlowDirection="RightToLeft" Style="{StaticResource VersionLabel}" HorizontalAlignment="Center"/><TextBlock x:Name="Current" Text="—" Style="{StaticResource VersionValue}" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel>
+       <TextBlock Grid.Column="1" Text="→" FontSize="20" Foreground="#C6A669" VerticalAlignment="Center" Margin="10,0"/>
+       <StackPanel Grid.Column="2" HorizontalAlignment="Center"><TextBlock Text="نسخه تازه" FlowDirection="RightToLeft" Style="{StaticResource VersionLabel}" HorizontalAlignment="Center"/><TextBlock x:Name="Next" Text="…" Style="{StaticResource VersionValue}" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel>
+      </Grid>
+     </Border>
+    </Grid>
+    <Border Grid.Column="1" Background="#42423A" Margin="0,5"/>
+    <Grid Grid.Column="2" FlowDirection="RightToLeft" Margin="23,3,0,0">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+      <Path Data="M0,6 L5,0 15,0 20,6 10,17 Z M0,6 L20,6 M5,0 L10,17 15,0" Stroke="{StaticResource Champagne}" StrokeThickness="1.1" Width="19" Height="17" Stretch="Uniform" Margin="0,0,9,0"/>
+      <TextBlock Text="تغییرات نسخه" Foreground="{StaticResource Champagne}" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
+     </StackPanel>
+     <TextBlock Grid.Row="1" Text="WHAT’S NEW" FlowDirection="LeftToRight" HorizontalAlignment="Right" FontFamily="Segoe UI" FontSize="10" Foreground="#858781" Margin="0,0,0,14"/>
+     <Border Grid.Row="2" Background="#111417" BorderBrush="#34393C" BorderThickness="1" CornerRadius="10" Padding="15">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <TextBlock x:Name="Notes" FontSize="14" TextWrapping="Wrap" LineHeight="25" Foreground="#E4E2DA"/>
+      </ScrollViewer>
+     </Border>
+    </Grid>
+   </Grid>
+   <Grid Grid.Row="3" Margin="26,0,26,12" FlowDirection="RightToLeft">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <ProgressBar x:Name="Progress" Maximum="100" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="1" Foreground="{StaticResource Champagne}" FontFamily="Segoe UI" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center">
+     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding Value, ElementName=Progress, StringFormat={}{0:0}%}"/>
+      <Style.Triggers><DataTrigger Binding="{Binding IsIndeterminate, ElementName=Progress}" Value="True"><Setter Property="Text" Value="…"/></DataTrigger></Style.Triggers>
+     </Style></TextBlock.Style>
+    </TextBlock>
+   </Grid>
+   <Grid Grid.Row="4" Background="{StaticResource Band}" FlowDirection="LeftToRight">
+    <Border Height="1" Background="#45443D" VerticalAlignment="Top"/>
+    <Grid Margin="26,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="Developed by Elysium Studio" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" Foreground="#EEE9DC"/>
+      <TextBlock Text="Mahdi Pourzahabi" FontFamily="Segoe UI" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+     </StackPanel>
+     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="RightToLeft">
+      <Button x:Name="Install" Content="بروزرسانی" Style="{StaticResource Primary}" Visibility="Collapsed" Margin="0,0,0,0"/>
+      <Button x:Name="Skip" Content="اجرای برنامه" Margin="9,0,0,0"/>
+      <Button x:Name="Offline" Content="آپدیت از فایل" Background="Transparent" Margin="9,0,0,0"/>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </Grid>
+ </Border>
 </Window>

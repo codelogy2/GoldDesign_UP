@@ -1,0 +1,34 @@
+PASS six-field manifest accepted
+PASS extra field rejected
+PASS string null rejected
+PASS traversal rejected
+PASS alias 'data.' rejected
+PASS delta ADD/REPLACE/DELETE
+PASS protected REPLACE/DELETE ignored
+PASS full skips versions, removes obsolete, keeps unknown
+PASS modified file is a conflict and untouched
+PASS failure mid-apply rolls back
+PASS rolled-back journal is not restored again
+PASS bad staged hash changes nothing
+PASS nested data/db/history protected
+PASS offline delta
+PASS same version: nothing to do
+PASS offline full from older version
+PASS delta-only ZIP on wrong base changes nothing
+PASS tampered payload changes nothing
+PASS app not closed: nothing changes
+PASS GitHub URL pinned and encoded
+PASS ZIP self update: bad hash changes nothing
+PASS ZIP self update: older version ignored
+PASS ZIP self update: both files staged, helper not replaced before new Updater health
+PASS helper replacement waits for the matching Updater build
+PASS helper replaced only after new Updater health and pending marker cleared
+PASS ZIP self update: failed build not retried
+PASS helper forwards zip argument
+PASS helper update rejects bad staged hash without touching installed helper
+PASS process-kill simulation (not a power cut): next run restores files
+PASS download resumes at offset 4
+PASS helper swap rolls back unhealthy build
+PASS helper swap keeps healthy build
+PASS helper rejects wrong hash
+33 passed, 0 failed

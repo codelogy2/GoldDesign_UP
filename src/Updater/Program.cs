@@ -149,6 +149,18 @@ class Program
                 Transaction.Recover(root);
                 using (var xaml = Assembly.GetExecutingAssembly().GetManifestResourceStream("ui.xaml"))
                     window = (Window)XamlReader.Load(xaml);
+                using (var logo = Assembly.GetExecutingAssembly().GetManifestResourceStream("GoldDesignLogo.png"))
+                {
+                    if (logo != null)
+                    {
+                        var image = new System.Windows.Media.Imaging.BitmapImage();
+                        image.BeginInit();
+                        image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                        image.StreamSource = logo;
+                        image.EndInit();
+                        Get<System.Windows.Controls.Image>("BrandLogo").Source = image;
+                    }
+                }
                 window.MouseLeftButtonDown += (o, e) => window.DragMove();
                 Get<Button>("Install").Click += (o, e) => Install();
                 Get<Button>("Skip").Click += (o, e) => Launch();

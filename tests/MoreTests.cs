@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using GoldDesign.Core;
+using System.Web.Script.Serialization;
 partial class Tests
 {
     // Child process: applies a plan and is killed after the second file, like a power cut.
