@@ -1,0 +1,8 @@
+{
+  "baseUrl": "https://raw.githubusercontent.com/codelogy2/GoldDesign-Release-Manager",
+  "branch": "main",
+  "appExecutable": "GoldDesign.exe",
+  "processNames": ["GoldDesign"],
+  "protectedPaths": [],
+  "closeTimeoutSeconds": 20
+}
