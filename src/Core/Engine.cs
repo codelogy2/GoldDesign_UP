@@ -120,7 +120,7 @@ namespace GoldDesign.Core
             Directory.CreateDirectory(Path.GetDirectoryName(target));
             File.Move(part, target);
         }
-        // Returns the data.txt path when UpdateHelper must replace Updater.exe; null when nothing to do.
+        // Returns the data.txt path when UpdateHelper must replace GoldDesignLauncher.exe; null when nothing to do.
         public static string PrepareSelfUpdate(string root, ISource source, Version running, int processId, string zipPath)
         {
             var release = new JavaScriptSerializer().Deserialize<Release>(Text(source, "release.json", null));
@@ -130,7 +130,7 @@ namespace GoldDesign.Core
             var records = Manifest.Parse(Text(pinned, "updater/manifest-updater.json", release.updater.sha256));
             var here = Path.Combine(root, "Updater");
             var stage = Path.Combine(here, "work", "self", Guid.NewGuid().ToString("N"));
-            var exe = records.Single(r => r.Path == "Updater.exe" && r.Action == "ADD");
+            var exe = records.Single(r => r.Path == "GoldDesignLauncher.exe" && r.Action == "ADD");
             var helper = records.Single(r => r.Path == "UpdateHelper.exe" && r.Action == "ADD");
             if (File.Exists(Path.Combine(here, "work", "failed-" + exe.NewSha256))) return null; // no update loop
             foreach (var r in new[] { exe, helper })
@@ -162,11 +162,11 @@ namespace GoldDesign.Core
                     { "updaterSha256", exe.NewSha256 } }));
                 File.Move(markerTemp, helperMarker);
             }
-            if (File.Exists(Path.Combine(here, "Updater.exe")) && Paths.HashOf(Path.Combine(here, "Updater.exe")) == exe.NewSha256) return null;
+            if (File.Exists(Path.Combine(here, "GoldDesignLauncher.exe")) && Paths.HashOf(Path.Combine(here, "Updater.exe")) == exe.NewSha256) return null;
             var data = Path.Combine(here, "data.txt");
             File.WriteAllText(data, new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
                 { "pid", processId }, { "target", Path.Combine(here, "Updater.exe") },
-                { "staged", Path.Combine(stage, "Updater.exe") }, { "sha256", exe.NewSha256 }, { "zip", zipPath ?? "" } }));
+                { "staged", Path.Combine(stage, "GoldDesignLauncher.exe") }, { "sha256", exe.NewSha256 }, { "zip", zipPath ?? "" } }));
             return data;
         }
         static string Text(ISource source, string name, string sha)
