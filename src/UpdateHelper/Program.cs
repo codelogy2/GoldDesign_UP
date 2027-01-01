@@ -10,7 +10,7 @@ class Program
     static int Main()
     {
         var here = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
-        var target = Path.Combine(here, "Updater.exe");
+        var target = Path.Combine(here, "GoldDesignLauncher.exe");
         try
         {
             var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(here, "data.txt")));
