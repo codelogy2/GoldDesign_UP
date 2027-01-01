@@ -36,7 +36,7 @@ namespace GoldDesign.Core
                     || !Regex.IsMatch(expectedUpdater ?? "", @"\A[0-9a-fA-F]{64}\z"))
                     throw new InvalidDataException("Invalid self-update SHA-256");
 
-                var updaterTarget = Path.Combine(here, "Updater.exe");
+                var updaterTarget = Path.Combine(here, "GoldDesignLauncher.exe");
                 if (!File.Exists(updaterTarget)
                     || !string.Equals(Paths.HashOf(updaterTarget), expectedUpdater, StringComparison.OrdinalIgnoreCase))
                     return; // Do not install a helper that belongs to a different Updater build.
@@ -75,7 +75,7 @@ namespace GoldDesign.Core
                 try { if (Directory.Exists(stageDirectory)) Directory.Delete(stageDirectory, true); } catch { }
             }
 
-            // If power was lost after Updater.exe was swapped but before the helper
+            // If power was lost after GoldDesignLauncher.exe was swapped but before the helper
             // finished its handshake, the next normal launch finalizes this record.
             var dataFile = Path.Combine(here, "data.txt");
             if (File.Exists(dataFile))
@@ -85,7 +85,7 @@ namespace GoldDesign.Core
                 {
                     var target = Path.GetFullPath(Convert.ToString(data["target"]));
                     var expected = Convert.ToString(data["sha256"]);
-                    if (string.Equals(target, Path.Combine(here, "Updater.exe"), StringComparison.OrdinalIgnoreCase)
+                    if (string.Equals(target, Path.Combine(here, "GoldDesignLauncher.exe"), StringComparison.OrdinalIgnoreCase)
                         && Regex.IsMatch(expected ?? "", @"\A[0-9a-fA-F]{64}\z")
                         && File.Exists(target)
                         && string.Equals(Paths.HashOf(target), expected, StringComparison.OrdinalIgnoreCase))
