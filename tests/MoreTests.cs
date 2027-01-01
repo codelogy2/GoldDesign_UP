@@ -56,6 +56,10 @@ partial class Tests
             && Get("Updater/Updater.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp"
             && File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
         SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1);
+        Check("helper replacement waits for the matching Updater build",
+            Get("Updater/UpdateHelper.exe") == "oldhlp" && File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
+        Put(root, "Updater/Updater.exe", "newexe"); // Simulate the new Updater passing its health handshake.
+        SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1);
         Check("helper replaced only after new Updater health and pending marker cleared",
             Get("Updater/UpdateHelper.exe") == "newhlp" && !File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
         Put(root, "Updater/work/failed-" + Sha("newexe"), "");
