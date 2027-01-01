@@ -3,7 +3,7 @@
 روی Windows 10/11 با .NET Framework 4.8 و ابزار کامپایلر x64 مربوط به .NET Framework، فایل `build.cmd` را اجرا کنید.
 
 خروجی:
-- `out/Updater/Updater.exe`
+- `out/Updater/GoldDesignLauncher.exe`
 - `out/Updater/UpdateHelper.exe`
 - `out/Updater/updater.settings.json`
 - `out/Tests.exe` و `out/Win7Probe.exe` (ابزارهای Build/Test؛ جزو بسته مشتری نیستند)
@@ -23,7 +23,7 @@ GoldDesign/
 ├── Python/
 ├── WebView2Runtime/
 └── Updater/
-    ├── Updater.exe
+    ├── GoldDesignLauncher.exe
     ├── UpdateHelper.exe
     ├── updater.settings.json
     ├── work/
@@ -39,7 +39,7 @@ WebView2 Fixed Runtime بخشی از بسته اصلی GoldDesign است و با
 # انتشار
 
 ریشه: `release.json`، `manifest-<platform>.json`، `full-<platform>.json`، `history/<version>/<platform>.json`،
-`<platform>/` و `updater/` (با `manifest-updater.json` شامل دو رکورد ADD برای `Updater.exe` و `UpdateHelper.exe`).
+`<platform>/` و `updater/` (با `manifest-updater.json` شامل دو رکورد ADD برای `GoldDesignLauncher.exe` و `UpdateHelper.exe`).
 
 `release.json`: schema=1، version، date، notes، commit (۴۰ نویسه؛ کامیت فایل‌ها)،
 `platforms.<p>.delta{baseVersion,sha256}`، `full{sha256}`، `history[{version,sha256}]`، `updater{version,sha256}`.
