@@ -20,11 +20,13 @@ public sealed class Settings
     public string[] processNames { get; set; }
     public string[] protectedPaths { get; set; }
     public int closeTimeoutSeconds { get; set; }
+    public int autoLaunchDelaySeconds { get; set; }
 }
 class Program
 {
     static string here, root;
     static Settings s;
+    static bool launchScheduled, launchStarted;
     static Window window;
     static Update pending;
     static string platform;
@@ -52,20 +54,37 @@ class Program
                     : "آپدیت انجام نشد. برنامه را ببندید و دوباره تلاش کنید. جزئیات در updater.log ثبت شد.";
                 Say("آپدیت انجام نشد", message);
                 Buttons(false, true);
+                if (e is System.Net.WebException) ScheduleLaunch();
             }
         });
     }
+    static void ScheduleLaunch()
+    {
+        if (launchScheduled || launchStarted || window == null) return;
+        launchScheduled = true;
+        window.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (launchStarted || !window.IsVisible) return;
+            var seconds = s.autoLaunchDelaySeconds <= 0 ? 3 : Math.Min(15, s.autoLaunchDelaySeconds);
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
+            timer.Tick += (o, e) => { timer.Stop(); Launch(); };
+            timer.Start();
+        }));
+    }
     static void Launch()
     {
+        if (launchStarted) return;
+        launchStarted = true;
         try
         {
             Transaction.Recover(root); // never start a half-updated application
+            if (Running(root, here, s).Count > 0) { window.Close(); return; }
             var app = Paths.Under(root, s.appExecutable);
             if (Elevated()) Process.Start("explorer.exe", "\"" + app + "\"");
             else Process.Start(new ProcessStartInfo(app) { WorkingDirectory = root });
             window.Close();
         }
-        catch (Exception e) { Say("اجرای برنامه ممکن نشد", e.Message); }
+        catch (Exception e) { launchStarted = false; Say("اجرای برنامه ممکن نشد", e.Message); }
     }
     static bool Elevated()
     {
@@ -101,6 +120,7 @@ class Program
             {
                 Say(zip == null ? "برنامه به‌روز است" : "این فایل نسخه تازه‌تری ندارد", "می‌توانید برنامه را اجرا کنید یا فایل آپدیت دیگری انتخاب کنید.");
                 Buttons(false, true);
+                ScheduleLaunch();
                 return;
             }
             var plan = pending.Plan;
