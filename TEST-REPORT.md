@@ -1,60 +1,42 @@
-# گزارش تست (۲۰۲۶-۱۲-۳۱)
-## تست‌های هسته (Mono روی Linux)
-    PASS six-field manifest accepted
-    PASS extra field rejected
-    PASS string null rejected
-    PASS traversal rejected
-    PASS alias 'data.' rejected
-    PASS delta ADD/REPLACE/DELETE
-    PASS protected REPLACE/DELETE ignored
-    PASS full skips versions, removes obsolete, keeps unknown
-    PASS modified file is a conflict and untouched
-    PASS failure mid-apply rolls back
-    PASS rolled-back journal is not restored again
-    PASS bad staged hash changes nothing
-    PASS nested data/db/history protected
-    PASS offline delta
-    PASS same version: nothing to do
-    PASS offline full from older version
-    PASS delta-only ZIP on wrong base changes nothing
-    PASS tampered payload changes nothing
-    PASS app not closed: nothing changes
-    PASS GitHub URL pinned and encoded
-    PASS ZIP self update: bad hash changes nothing
-    PASS ZIP self update: older version ignored
-    PASS ZIP self update: staged, helper replaced, zip path kept
-    PASS ZIP self update: failed build not retried
-    PASS helper forwards zip argument
-    PASS process-kill simulation (not a power cut): next run restores files
-    PASS download resumes at offset 4
-    PASS helper swap rolls back unhealthy build
-    PASS helper swap keeps healthy build
-    PASS helper rejects wrong hash
-    30 passed, 0 failed
+# گزارش تست (به‌روزرسانی ۲۰۲۷-۰۱-۰۲)
 
-## شبیه‌سازی‌شده
-- کشتن پردازه وسط Apply: PASS. این تست قطع برق نیست و رفتار دیسک و Cache ویندوز هنگام قطع برق آزمایش نشده.
-- Resume: منبع ساختگی (نه سرور واقعی): PASS
-- Swap و Rollback در Helper: تابع Swap با اجرای ساختگی: PASS
-- رابط: فقط کنترل نوع با Stub و درستی XML در XAML
+## تست‌های ثبت‌شده
 
-## اجرا نشده
-Build ویندوز و build.cmd، اجرا و ظاهر WPF، Windows 7، Windows 10/11، دانلود و Range واقعی از GitHub،
-اجرای کامل UpdateHelper.exe، دسترسی ادمین و اجرای غیرادمین، بستن و اجرای GoldDesign.
+فایل `build.log` در همین شاخه، ۳۳ آزمون را با نتیجه `33 passed, 0 failed` ثبت کرده است. نام آزمون‌ها شامل موارد زیر است:
 
-## محدودیت‌ها
-- مسیرهای حفاظتی با بسته واقعی GoldDesign بررسی نشده‌اند.
-- در Self Update، اگر تعویض Updater.exe شکست بخورد، UpdateHelper.exe جدید باقی می‌ماند (نسخه قبلی با پسوند .bak).
-- هنگام بررسی آنلاین (حداکثر حدود ۵۰ ثانیه) دکمه ZIP غیرفعال است.
-- فونت Vazirmatn همراه بسته نیست؛ انیمیشن و آیکون اختصاصی اضافه نشده.
-- پشتیبان‌های قدیمی در Updater\work پاک نمی‌شوند.
+- اعتبارسنجی Manifest شش‌فیلدی و رد فیلد اضافه، مقدار null رشته‌ای و مسیر traversal
+- عملیات ADD/REPLACE/DELETE و حفاظت از فایل‌های داده و تنظیمات
+- تشخیص تعارض فایل و جلوگیری از اعمال ناقص
+- Rollback تراکنش و بازیابی پس از توقف پردازه
+- Full/Delta آفلاین، نسخه یکسان و فایل ZIP دست‌کاری‌شده
+- دانلود Resume از offset و بررسی SHA-256
+- Self-Update لانچر و جایگزینی UpdateHelper فقط پس از Health Handshake نسخه جدید
+- رد Helper با SHA نامعتبر و Rollback در صورت Health ناموفق
 
+**محدودیت مدرک:** خود `build.log` محیط اجرای آزمون‌ها را مشخص نمی‌کند؛ بنابراین این نتیجه به‌تنهایی اثبات Build یا اجرای موفق روی Windows نیست.
 
-## اصلاح Self Update پس از گزارش اولیه (۲۰۲۷-۰۱-۰۱)
+## موارد اجرا نشده / تأییدنشده
 
-- جایگزینی `UpdateHelper.exe` از مرحله پیش از تعویض `Updater.exe` به بعد از اجرای نسخه جدید و دریافت health handshake منتقل شد.
-- فایل کمکی فقط وقتی جایگزین می‌شود که SHA-256 نسخه در حال اجرا با `updaterSha256` ثبت‌شده در marker تطبیق داشته باشد.
-- تعویض Helper با staging، بررسی SHA-256 و backup انجام می‌شود؛ marker امکان تکمیل عملیات پس از اجرای مجدد را فراهم می‌کند.
-- تست‌های جدید برای تأخیر تعویض Helper تا تطبیق نسخه Updater و رد فایل stage خراب اضافه شده‌اند.
-- **این تغییرات هنوز Build یا اجرا نشده‌اند.** تست‌های ۳۰گانه بخش بالایی مربوط به سورس پیش از این اصلاح هستند و PASS آن‌ها به نسخه جدید تعمیم داده نمی‌شود.
-- تست بعدی لازم: اجرای `build.cmd` روی Windows 11، سپس تست Self Update آنلاین و ZIP، و بررسی شکست/توقف فرایند در مراحل مختلف جایگزینی.
+- اجرای `build.cmd` روی Windows 10/11 و تأیید خروجی WPF
+- اجرای واقعی روی Windows 7 SP1 و Windows 10/11
+- تست آنلاین واقعی دانلود و Range از GitHub
+- تست کامل Self-Update آنلاین و ZIP روی ویندوز
+- اجرای واقعی UpdateHelper و سناریوهای توقف/قطع برق در مراحل جایگزینی
+- تست دسترسی Administrator و کاربر عادی
+- تست بستن و اجرای مجدد GoldDesign با بسته واقعی مشتری
+- تطبیق مسیرهای حفاظتی با هر دو بسته نهایی GoldDesign
+
+## نکات و محدودیت‌ها
+
+- شبیه‌سازی توقف پردازه، تست قطع برق نیست؛ رفتار دیسک و Cache ویندوز هنگام قطع برق بررسی نشده است.
+- تست Resume با منبع ساختگی انجام شده و جایگزین تست Range واقعی روی GitHub نیست.
+- تست Swap و Rollback با تابع و فرایند شبیه‌سازی‌شده انجام شده است.
+- رابط کاربری از نظر XAML و کنترل‌های نوعی بررسی شده؛ ظاهر و رفتار نهایی WPF روی ویندوز هنوز تأیید نشده است.
+- فونت Vazirmatn همراه بسته نیست؛ در سیستم‌هایی که این فونت نصب نباشد، فونت جایگزین استفاده می‌شود.
+- پاک‌سازی خودکار Backupهای قدیمی در `Updater/work` پیاده‌سازی نشده است.
+- دکمه‌های رابط هنگام بررسی آنلاین غیرفعال می‌شوند؛ در نتیجه انتخاب ZIP در همان زمان ممکن نیست.
+
+## وضعیت Self-Update
+
+کد فعلی از نام‌های `GoldDesignLauncher.exe` و `UpdateHelper.exe` استفاده می‌کند. Helper جدید فقط پس از اجرای لانچر جدید و دریافت Health Handshake، با تطبیق SHA-256 نصب می‌شود. این رفتار در آزمون‌های ثبت‌شده پوشش دارد، اما **Build و اجرای واقعی این نسخه روی Windows هنوز تأیید نشده است**.
+
