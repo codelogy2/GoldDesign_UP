@@ -137,13 +137,29 @@ namespace GoldDesign.Core
                 Download(root, pinned, "updater/" + r.Path, Path.Combine(stage, r.Path), r.NewSha256, r.NewBytes.Value);
             var installedHelper = Path.Combine(here, "UpdateHelper.exe");
             var helperMarker = Path.Combine(here, "helper-update.json");
-            if (File.Exists(helperMarker)) throw new IOException("A previous helper update is still pending");
+            if (File.Exists(helperMarker))
+            {
+                try
+                {
+                    var previous = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(helperMarker));
+                    if (previous != null && previous.ContainsKey("staged"))
+                    {
+                        var previousStage = Path.GetFullPath(Convert.ToString(previous["staged"]));
+                        var selfRoot = Path.GetFullPath(Path.Combine(here, "work", "self")) + Path.DirectorySeparatorChar;
+                        if (previousStage.StartsWith(selfRoot, StringComparison.OrdinalIgnoreCase)
+                            && string.Equals(Path.GetFileName(previousStage), "UpdateHelper.exe", StringComparison.OrdinalIgnoreCase)
+                            && File.Exists(previousStage)) File.Delete(previousStage);
+                    }
+                }
+                catch { }
+                File.Delete(helperMarker);
+            }
             if (!File.Exists(installedHelper) || Paths.HashOf(installedHelper) != helper.NewSha256)
             {
                 var markerTemp = helperMarker + ".tmp";
                 File.WriteAllText(markerTemp, new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
-                    { "staged", Path.Combine(stage, "UpdateHelper.exe") }, { "sha256", helper.NewSha256 } }));
-                if (File.Exists(helperMarker)) File.Delete(helperMarker);
+                    { "staged", Path.Combine(stage, "UpdateHelper.exe") }, { "sha256", helper.NewSha256 },
+                    { "updaterSha256", exe.NewSha256 } }));
                 File.Move(markerTemp, helperMarker);
             }
             if (File.Exists(Path.Combine(here, "Updater.exe")) && Paths.HashOf(Path.Combine(here, "Updater.exe")) == exe.NewSha256) return null;

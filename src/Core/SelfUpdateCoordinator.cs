@@ -31,8 +31,15 @@ namespace GoldDesign.Core
 
                 var staged = Path.GetFullPath(Convert.ToString(data["staged"]));
                 var expected = Convert.ToString(data["sha256"]);
-                if (!Regex.IsMatch(expected ?? "", @"\A[0-9a-fA-F]{64}\z"))
-                    throw new InvalidDataException("Invalid helper SHA-256");
+                var expectedUpdater = data.ContainsKey("updaterSha256") ? Convert.ToString(data["updaterSha256"]) : null;
+                if (!Regex.IsMatch(expected ?? "", @"\A[0-9a-fA-F]{64}\z")
+                    || !Regex.IsMatch(expectedUpdater ?? "", @"\A[0-9a-fA-F]{64}\z"))
+                    throw new InvalidDataException("Invalid self-update SHA-256");
+
+                var updaterTarget = Path.Combine(here, "Updater.exe");
+                if (!File.Exists(updaterTarget)
+                    || !string.Equals(Paths.HashOf(updaterTarget), expectedUpdater, StringComparison.OrdinalIgnoreCase))
+                    return; // Do not install a helper that belongs to a different Updater build.
 
                 var stageRoot = Path.GetFullPath(Path.Combine(here, "work", "self")) + Path.DirectorySeparatorChar;
                 if (!staged.StartsWith(stageRoot, StringComparison.OrdinalIgnoreCase)
@@ -56,6 +63,11 @@ namespace GoldDesign.Core
                         throw new InvalidDataException("Installed UpdateHelper failed SHA-256 verification");
                     }
                     if (File.Exists(backup)) File.Delete(backup);
+                }
+                else
+                {
+                    var completedBackup = target + ".pending.bak";
+                    if (File.Exists(completedBackup)) File.Delete(completedBackup);
                 }
 
                 File.Delete(marker);

@@ -41,8 +41,8 @@ class Program
                     {
                         var pending = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(marker));
                         var helperStage = Path.GetFullPath((string)pending["staged"]);
-                        if (helperStage.StartsWith(Path.Combine(here, "work", "self") + "\\\\", StringComparison.OrdinalIgnoreCase)
-                            && File.Exists(helperStage)) File.Delete(helperStage);
+                        if (helperStage.StartsWith(Path.GetFullPath(Path.Combine(here, "work", "self")) + Path.DirectorySeparatorChar,
+                            StringComparison.OrdinalIgnoreCase) && File.Exists(helperStage)) File.Delete(helperStage);
                         File.Delete(marker);
                     }
                 }

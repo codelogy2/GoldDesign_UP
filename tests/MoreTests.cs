@@ -62,11 +62,11 @@ partial class Tests
         Check("ZIP self update: failed build not retried", SelfUpdate(zip) == null);
         Check("helper forwards zip argument", Swap.Arguments("C:\\a b\\u.zip") == " --zip \"C:\\a b\\u.zip\"" && Swap.Arguments("") == "");
 
-        Fresh(); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
+        Fresh(); Put(root, "Updater/Updater.exe", "updater"); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
         var helperStage = Path.Combine(root, "Updater", "work", "self", "recovery", "UpdateHelper.exe");
         Put(Path.GetDirectoryName(helperStage), "UpdateHelper.exe", "tampered");
         Put(root, "Updater/helper-update.json", new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
-            { "staged", helperStage }, { "sha256", Sha("expected") } }));
+            { "staged", helperStage }, { "sha256", Sha("expected") }, { "updaterSha256", Sha("updater") } }));
         Check("helper update rejects bad staged hash without touching installed helper",
             Throws(() => SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1))
             && Get("Updater/UpdateHelper.exe") == "oldhlp");
