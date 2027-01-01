@@ -48,18 +48,18 @@ partial class Tests
     }
     static void SelfTests()
     {
-        Fresh(); Put(root, "Updater/Updater.exe", "oldexe"); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
+        Fresh(); Put(root, "Updater/GoldDesignLauncher.exe", "oldexe"); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
         Check("ZIP self update: bad hash changes nothing", Throws(() => SelfUpdate(SelfZip("2.0.0.0", "badexe")))
-            && Get("Updater/Updater.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp" && Get("Updater/data.txt") == null);
+            && Get("Updater/GoldDesignLauncher.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp" && Get("Updater/data.txt") == null);
         Check("ZIP self update: older version ignored", SelfUpdate(SelfZip("0.9.0.0", "newexe")) == null);
         var zip = SelfZip("2.0.0.0", "newexe"); var data = SelfUpdate(zip);
         Check("ZIP self update: both files staged, helper not replaced before new Updater health", data != null && File.ReadAllText(data).Contains(".zip")
-            && Get("Updater/Updater.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp"
+            && Get("Updater/GoldDesignLauncher.exe") == "oldexe" && Get("Updater/UpdateHelper.exe") == "oldhlp"
             && File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
         SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1);
         Check("helper replacement waits for the matching Updater build",
             Get("Updater/UpdateHelper.exe") == "oldhlp" && File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
-        Put(root, "Updater/Updater.exe", "newexe"); // Simulate the new Updater passing its health handshake.
+        Put(root, "Updater/GoldDesignLauncher.exe", "newexe"); // Simulate the new Updater passing its health handshake.
         SelfUpdateCoordinator.CompleteHelperUpdate(Path.Combine(root, "Updater"), -1);
         Check("helper replaced only after new Updater health and pending marker cleared",
             Get("Updater/UpdateHelper.exe") == "newhlp" && !File.Exists(Path.Combine(root, "Updater", "helper-update.json")));
@@ -67,7 +67,7 @@ partial class Tests
         Check("ZIP self update: failed build not retried", SelfUpdate(zip) == null);
         Check("helper forwards zip argument", Swap.Arguments("C:\\a b\\u.zip") == " --zip \"C:\\a b\\u.zip\"" && Swap.Arguments("") == "");
 
-        Fresh(); Put(root, "Updater/Updater.exe", "updater"); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
+        Fresh(); Put(root, "Updater/GoldDesignLauncher.exe", "updater"); Put(root, "Updater/UpdateHelper.exe", "oldhlp");
         var helperStage = Path.Combine(root, "Updater", "work", "self", "recovery", "UpdateHelper.exe");
         Put(Path.GetDirectoryName(helperStage), "UpdateHelper.exe", "tampered");
         Put(root, "Updater/helper-update.json", new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
