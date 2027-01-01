@@ -162,10 +162,10 @@ namespace GoldDesign.Core
                     { "updaterSha256", exe.NewSha256 } }));
                 File.Move(markerTemp, helperMarker);
             }
-            if (File.Exists(Path.Combine(here, "GoldDesignLauncher.exe")) && Paths.HashOf(Path.Combine(here, "Updater.exe")) == exe.NewSha256) return null;
+            if (File.Exists(Path.Combine(here, "GoldDesignLauncher.exe")) && Paths.HashOf(Path.Combine(here, "GoldDesignLauncher.exe")) == exe.NewSha256) return null;
             var data = Path.Combine(here, "data.txt");
             File.WriteAllText(data, new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
-                { "pid", processId }, { "target", Path.Combine(here, "Updater.exe") },
+                { "pid", processId }, { "target", Path.Combine(here, "GoldDesignLauncher.exe") },
                 { "staged", Path.Combine(stage, "GoldDesignLauncher.exe") }, { "sha256", exe.NewSha256 }, { "zip", zipPath ?? "" } }));
             return data;
         }
